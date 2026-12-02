@@ -60,10 +60,11 @@ export default function Footer() {
                 href={s.href}
                 target="_blank"
                 rel="noreferrer"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-line text-xs text-muted transition hover:border-accent hover:text-accent"
+                className="flex h-10 w-10 items-center justify-center rounded-full border border-line text-muted transition hover:border-accent hover:bg-accent/10 hover:text-accent"
                 aria-label={s.label}
+                title={s.label}
               >
-                {s.label[0]}
+                <SocialIcon name={s.label} />
               </a>
             ))}
           </div>
@@ -126,4 +127,37 @@ export default function Footer() {
       </div>
     </footer>
   );
+}
+
+function SocialIcon({ name }: { name: string }) {
+  const key = name.toLowerCase();
+  if (key.includes("linkedin"))
+    return (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+        <path d="M4.98 3.5a2.5 2.5 0 1 1-.02 5 2.5 2.5 0 0 1 .02-5zM3 9h4v12H3V9zm6 0h3.8v1.64h.05c.53-.95 1.83-1.95 3.76-1.95 4.02 0 4.76 2.5 4.76 5.76V21h-4v-5.3c0-1.27-.03-2.9-1.77-2.9-1.77 0-2.04 1.38-2.04 2.8V21H9V9z" />
+      </svg>
+    );
+  if (key.includes("facebook"))
+    return (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
+        <path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.54-1.5H17V3.7c-.28-.04-1.25-.12-2.37-.12-2.35 0-3.96 1.43-3.96 4.07v2.25H8v3.1h2.67V21h2.83z" />
+      </svg>
+    );
+  if (key.includes("instagram"))
+    return (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+        <rect x="3" y="3" width="18" height="18" rx="5" />
+        <circle cx="12" cy="12" r="4" />
+        <circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none" />
+      </svg>
+    );
+  if (key.includes("dribbble"))
+    return (
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M5 7c3.6 3 9.3 4 14 1.9M3.6 13.2c5-1.1 10.2 1 13 5.1M9 3.6c3.1 4.1 5.2 9.3 5.6 16" strokeLinecap="round" />
+      </svg>
+    );
+  // fallback: first letter
+  return <span className="text-xs">{name[0]}</span>;
 }
