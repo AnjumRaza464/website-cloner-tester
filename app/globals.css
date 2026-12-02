@@ -1,26 +1,406 @@
 @import "tailwindcss";
 
+/* ============================================================
+   UniKyn-themed design tokens (dark premium magenta)
+   ============================================================ */
+@theme {
+  --color-bg: #080609;
+  --color-bg-2: #0f0a12;
+  --color-surface: #16101a;
+  --color-surface-2: #1d1422;
+  --color-fg: #fffaf5;
+  --color-muted: #b9a9b7;
+  --color-accent: #f02b9b;
+  --color-accent-2: #f6b8e0;
+  --color-accent-deep: #b41e7e;
+  --color-line: rgba(246, 184, 224, 0.14);
+
+  --font-sans: var(--font-mont), "Montserrat", ui-sans-serif, system-ui,
+    sans-serif;
+  --font-mono: var(--font-rmono), "Roboto Mono", ui-monospace, monospace;
+}
+
+/* light theme overrides (dark magenta remains the default) */
+:root[data-theme="light"] {
+  --color-bg: #faf5f9;
+  --color-bg-2: #f1e7ef;
+  --color-surface: #ffffff;
+  --color-surface-2: #f4ebf2;
+  --color-fg: #1b0f19;
+  --color-muted: #6c5c68;
+  --color-line: rgba(27, 15, 25, 0.12);
+}
+/* the UniKyn wordmark is light — give it a dark halo on light backgrounds */
+:root[data-theme="light"] header img,
+:root[data-theme="light"] footer img {
+  filter: drop-shadow(0 0 1px rgba(20, 8, 18, 0.7))
+    drop-shadow(0 1px 2px rgba(20, 8, 18, 0.5));
+}
+
+/* brand gradient reused across hero, menu, cards, skill bars */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --gradient-brand: linear-gradient(
+    160deg,
+    #f02b9b 0%,
+    #b41e7e 45%,
+    #3b0b35 100%
+  );
+  --gradient-brand-rev: linear-gradient(
+    160deg,
+    #3b0b35 0%,
+    #b41e7e 55%,
+    #f02b9b 100%
+  );
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 3px;
+  }
+  p {
+    line-height: 1.65;
+  }
+  /* keep anchored sections clear of the fixed header */
+  :target {
+    scroll-margin-top: 90px;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ============================================================
+   Component / helper classes — placed in the components layer
+   so Tailwind utilities (absolute, relative, z-*, etc.) win.
+   ============================================================ */
+@layer components {
+  .display {
+    font-family: var(--font-sans), "Montserrat", sans-serif;
+    font-weight: 900;
+    letter-spacing: -0.01em;
+    line-height: 0.98;
+    text-transform: uppercase;
+  }
+
+  .serif-italic {
+    font-style: italic;
+    color: var(--color-accent-2);
+  }
+
+  .mono-body {
+    font-family: var(--font-mono), "Roboto Mono", monospace;
+    letter-spacing: 0.01em;
+  }
+
+  .text-gradient {
+    background: var(--gradient-brand-rev);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .brand-gradient {
+    background-image: var(--gradient-brand);
+  }
+
+  /* grain / noise overlay (no blend mode — cheaper to composite) */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0.1;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* magenta duotone for photos — a single blended tint layer + a plain
+     darkening gradient (was 3 blended layers; now 1) */
+  .duotone {
+    filter: grayscale(1) brightness(0.72) contrast(1.05);
+  }
+  .duotone-wrap {
+    position: relative;
+    isolation: isolate;
+  }
+  .duotone-wrap::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    mix-blend-mode: color;
+    background: var(--gradient-brand);
+    opacity: 0.9;
+    pointer-events: none;
+  }
+  .duotone-wrap::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(
+      160deg,
+      rgba(240, 43, 155, 0.12),
+      rgba(10, 5, 12, 0.45) 80%
+    );
+    pointer-events: none;
+  }
+
+  /* outline button (READ MORE) */
+  .btn-outline {
+    display: inline-block;
+    border: 1px solid var(--color-accent);
+    color: var(--color-fg);
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 1.1rem 2.4rem;
+    transition: all 0.3s ease;
+  }
+  .btn-outline:hover {
+    background: var(--color-accent);
+    color: #fff;
+    box-shadow: 0 0 28px rgba(240, 43, 155, 0.5);
+  }
+
+  .btn-solid {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    background: var(--color-accent);
+    color: #fff;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.95rem 1.8rem;
+    border-radius: 999px;
+    transition: all 0.3s ease;
+  }
+  .btn-solid:hover {
+    box-shadow: 0 0 30px rgba(240, 43, 155, 0.6);
+    transform: translateY(-1px);
+  }
+
+  .container-w {
+    width: 100%;
+    max-width: 1200px;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    text-transform: uppercase;
+    letter-spacing: 0.3em;
+    font-size: 0.7rem;
+    color: var(--color-accent-2);
+    font-weight: 600;
+  }
+  .eyebrow::before {
+    content: "";
+    width: 28px;
+    height: 1px;
+    background: var(--color-accent);
+  }
+
+  /* big slider numbers */
+  .slider-num {
+    position: absolute;
+    top: 56%;
+    transform: translateY(-50%);
+    font-family: var(--font-sans), "Montserrat", sans-serif;
+    font-weight: 900;
+    line-height: 0.8;
+    font-size: clamp(140px, 26vw, 360px);
+    user-select: none;
+    animation: numIn 0.9s ease both;
+  }
+  .slider-num-solid {
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 0 60px rgba(240, 43, 155, 0.35);
+  }
+  .slider-num-outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgba(255, 250, 245, 0.55);
+    opacity: 0.9;
+  }
+}
+
+@keyframes numIn {
+  from {
+    opacity: 0;
+    transform: translateY(-50%) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+}
+
+/* ---------- global moving film grain ---------- */
+.grain-global {
+  position: fixed;
+  inset: -50%;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grainShift 0.6s steps(3) infinite;
+}
+@keyframes grainShift {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(-6%, 4%); }
+  66% { transform: translate(5%, -5%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ---------- custom cursor ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .cursor-on * {
+    cursor: none !important;
+  }
+}
+.cursor-dot,
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  pointer-events: none;
+  border-radius: 9999px;
+  mix-blend-mode: difference;
+}
+.cursor-dot {
+  width: 8px;
+  height: 8px;
+  background: #fff;
+}
+.cursor-ring {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+}
+
+/* marquee */
+.marquee-track {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: marquee 26s linear infinite;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+/* animated gradient mesh */
+.mesh-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(40% 50% at 20% 30%, rgba(240, 43, 155, 0.22), transparent 60%),
+    radial-gradient(45% 55% at 80% 70%, rgba(180, 30, 126, 0.18), transparent 60%),
+    radial-gradient(35% 45% at 60% 20%, rgba(246, 184, 224, 0.12), transparent 60%);
+  animation: meshMove 16s ease-in-out infinite alternate;
+}
+@keyframes meshMove {
+  from { transform: translate3d(-2%, -1%, 0) scale(1); }
+  to { transform: translate3d(3%, 2%, 0) scale(1.1); }
+}
+
+/* cursor-reactive hero spotlight */
+.hero-spotlight {
+  background: radial-gradient(
+    420px circle at var(--mx, 70%) var(--my, 35%),
+    rgba(240, 43, 155, 0.28),
+    rgba(240, 43, 155, 0.08) 35%,
+    transparent 60%
+  );
+  mix-blend-mode: screen;
+  transition: background 0.12s ease-out;
+}
+
+/* orbital rings */
+.spin-orbit {
+  animation: spinSlow 22s linear infinite;
+}
+.spin-orbit-rev {
+  animation: spinSlow 16s linear infinite reverse;
+}
+@keyframes spinSlow {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grain-global,
+  .mesh-bg,
+  .marquee-track,
+  .float,
+  .spin-orbit,
+  .spin-orbit-rev {
+    animation: none !important;
+  }
+}
+
+/* ---------- animations ---------- */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.fade-up {
+  animation: fadeUp 0.8s ease both;
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+.float {
+  animation: float 6s ease-in-out infinite;
+}
+
+/* custom scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg-2);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-accent-deep);
+  border-radius: 999px;
 }
