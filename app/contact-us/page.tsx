@@ -3,7 +3,17 @@ import Reveal from "@/components/Reveal";
 import ContactForm from "@/components/ContactForm";
 import { site, img } from "@/lib/mockData";
 
-export const metadata = { title: "Contact Us" };
+export const metadata = {
+  title: "Contact Us",
+  description:
+    "Start a project with UniKyn. Tell us about your idea and we'll help turn it into a unicorn.",
+  alternates: { canonical: "/contact-us" },
+  openGraph: {
+    title: "Contact UniKyn",
+    description: "Got a wild idea? Let's make it a unicorn.",
+    url: "/contact-us",
+  },
+};
 
 export default function ContactPage() {
   return (

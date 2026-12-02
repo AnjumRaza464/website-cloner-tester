@@ -9,7 +9,18 @@ import Marquee from "@/components/Marquee";
 import StatsStrip from "@/components/StatsStrip";
 import { skills, awards, workAccordion, img } from "@/lib/mockData";
 
-export const metadata = { title: "About us" };
+export const metadata = {
+  title: "About us",
+  description:
+    "Meet UniKyn — a diverse studio of young, talented creatives blending strategy, technology and design to build brands that move.",
+  alternates: { canonical: "/about-us" },
+  openGraph: {
+    title: "About UniKyn",
+    description:
+      "A diverse group of young and talented creatives building the next generation of ambitious companies.",
+    url: "/about-us",
+  },
+};
 
 export default function AboutPage() {
   return (

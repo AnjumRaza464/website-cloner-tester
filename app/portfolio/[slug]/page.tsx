@@ -12,7 +12,18 @@ export async function generateMetadata({
 }: PageProps<"/portfolio/[slug]">) {
   const { slug } = await params;
   const project = portfolio.find((p) => p.slug === slug);
-  return { title: project?.title ?? "Project" };
+  if (!project) return { title: "Project" };
+  return {
+    title: project.title,
+    description: project.excerpt,
+    alternates: { canonical: `/portfolio/${project.slug}` },
+    openGraph: {
+      title: project.title,
+      description: project.excerpt,
+      url: `/portfolio/${project.slug}`,
+      images: [project.cover],
+    },
+  };
 }
 
 export default async function ProjectPage({

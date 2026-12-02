@@ -3,7 +3,17 @@ import PageHero from "@/components/PageHero";
 import Reveal from "@/components/Reveal";
 import { team } from "@/lib/mockData";
 
-export const metadata = { title: "Team" };
+export const metadata = {
+  title: "Team",
+  description:
+    "The people behind UniKyn — developers, designers and animators building what comes next.",
+  alternates: { canonical: "/team" },
+  openGraph: {
+    title: "The UniKyn team",
+    description: "A team of creatives building what comes next.",
+    url: "/team",
+  },
+};
 
 export default function TeamPage() {
   return (
